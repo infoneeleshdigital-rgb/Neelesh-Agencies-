@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RD Account Details | Neelesh Agencies</title>
+  <meta name="description" content="View your India Post Recurring Deposit account details linked to your mobile number, from Neelesh Agencies." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#b5121b" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{--red:#b5121b;--ink:#20242b;--muted:#687080;--line:#e7e9ee;--green:#16834a}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f5f6f8;font-family:'Inter',Arial,Helvetica,sans-serif;color:var(--ink)}
+    .wrap{max-width:900px;margin:25px auto;padding:0 14px 28px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .back{color:var(--red);font-size:13px;font-weight:700;text-decoration:none}
+    .back:hover{text-decoration:underline}
+    .brand{text-align:center;margin-bottom:18px}
+    .mark{display:inline-grid;place-items:center;width:52px;height:52px;background:var(--red);color:#fff;border-radius:15px;font-weight:800;font-size:20px}
+    .brand h1{font-size:22px;margin:10px 0 4px}
+    .brand p{margin:0;color:var(--muted);font-size:13px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:21px;margin-bottom:15px;box-shadow:0 8px 28px #1419230d}
+    h2{font-size:19px;margin:0 0 7px}
+    .sub{margin:0 0 17px;color:var(--muted);font-size:13px}
+    label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}
+    input{width:100%;padding:14px 12px;border:1px solid #d8dce4;border-radius:10px;font-size:16px;font-family:inherit}
+    input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(181,18,27,.08)}
+    button{border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;padding:14px 18px;cursor:pointer;font-family:inherit}
+    button:disabled{opacity:.6;cursor:wait}
+    .primary{width:100%;margin-top:15px}
+    .error{display:none;background:#fff0f0;color:#a3151c;padding:11px;border-radius:9px;font-size:13px;margin-top:12px}
+    .hidden{display:none!important}
+    .head,.account-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .small{background:#333;padding:9px 12px;font-size:12px}
+    .muted{color:var(--muted);font-size:13px}
+    .account{border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:14px}
+    .rd{font-size:15px;font-weight:800}
+    .pill{font-size:11px;background:#eaf8ef;color:#146b3d;padding:5px 9px;border-radius:20px;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+    .metric{background:#f7f8fa;border:1px solid var(--line);border-radius:12px;padding:13px;min-height:82px}
+    .metric span{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}
+    .metric strong{font-size:21px;word-break:break-word}
+    .green{color:var(--green)}.red{color:var(--red)}
+    .footer{text-align:center;color:#8a909c;font-size:11px;padding:12px}
+    @media(max-width:560px){
+      .wrap{margin:15px auto}
+      .card{padding:16px}
+      .account{padding:13px}
+      .metric{padding:10px;min-height:76px}
+      .metric strong{font-size:18px}
+    }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="topbar">
+    <a class="back" href="index.html">&larr; Back to home</a>
+  </nav>
+
+  <header class="brand">
+    <div class="mark">NA</div>
+    <h1>NEELESH AGENCIES</h1>
+    <p>India Post Recurring Deposit &middot; Account Details</p>
+  </header>
+
+  <section id="searchCard" class="card">
+    <h2>RD Account Enquiry</h2>
+    <p class="sub">Enter your registered mobile number to view your RD account details.</p>
+    <form id="form" novalidate>
+      <label for="mobile">Registered Mobile Number</label>
+      <input id="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number" autocomplete="tel-national" required />
+      <button id="btn" class="primary" type="submit">View My RD Details</button>
+      <div id="error" class="error" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="results" class="hidden">
+    <div class="card">
+      <div class="head">
+        <div>
+          <h2 id="custName">Customer Name</h2>
+          <p class="sub" style="margin:5px 0 0">Registered mobile: <b id="mobileShown"></b></p>
+        </div>
+        <button class="small" id="newSearch" type="button">New Search</button>
+      </div>
+      <p class="muted">RD accounts linked to this mobile number</p>
+      <div id="accounts"></div>
+    </div>
+  </section>
+
+  <div class="footer">Information displayed is based on records maintained by Neelesh Agencies. This is not a live India Post account statement.</div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // Same deployed Apps Script URL as the enquiry form
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwb3LVbhUUXCHpUC1W6WmEd6cqIsviwcfbQ-d0sQHvrI5v50luxL6Tc-GOIyWqSAGZhLw/exec";
+
+  var form = document.getElementById("form");
+  var mobileInput = document.getElementById("mobile");
+  var button = document.getElementById("btn");
+  var errorBox = document.getElementById("error");
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.style.display = "block";
+  }
+
+  function clearError() {
+    errorBox.textContent = "";
+    errorBox.style.display = "none";
+  }
+
+  function setLoading(isLoading) {
+    button.disabled = isLoading;
+    button.textContent = isLoading ? "Searching..." : "View My RD Details";
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    clearError();
+
+    var mobile = mobileInput.value.replace(/\D/g, "");
+    if (!/^[6-9]\d{9}$/.test(mobile)) {
+      showError("Enter a valid 10-digit mobile number.");
+      return;
+    }
+
+    setLoading(true);
+
+    var url = SCRIPT_URL + "?" + new URLSearchParams({ action: "rd", mobile: mobile });
+
+    fetch(url, { method: "GET" })
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        setLoading(false);
+        if (!data || !data.success) {
+          showError((data && data.error) || "Unable to retrieve details. Please try again.");
+          return;
+        }
+        render(data);
+      })
+      .catch(function () {
+        setLoading(false);
+        showError("Unable to reach the server. Check your connection and try again.");
+      });
+  });
+
+  function render(data) {
+    document.getElementById("searchCard").classList.add("hidden");
+    document.getElementById("results").classList.remove("hidden");
+    document.getElementById("custName").textContent = data.name || "Customer Details";
+    document.getElementById("mobileShown").textContent = data.mobile;
+
+    var root = document.getElementById("accounts");
+    root.replaceChildren();
+
+    data.accounts.forEach(function (account) {
+      var card = document.createElement("div");
+      card.className = "account";
+
+      var title = document.createElement("div");
+      title.className = "account-title";
+
+      var rd = document.createElement("b");
+      rd.className = "rd";
+      rd.textContent = "RD Account: " + (account.rdNumber || "—");
+
+      var tag = document.createElement("span");
+      tag.className = "pill";
+      tag.textContent = "Active";
+
+      title.append(rd, tag);
+      card.append(title);
+
+      var grid = document.createElement("div");
+      grid.className = "grid";
+
+      var fields = [
+        ["Monthly Installment", account.monthlyInstallment, ""],
+        ["Total Amount Paid", account.totalAmountPaid, "green"],
+        ["Installments Paid", account.installmentsPaid, ""],
+        ["Remaining Installments", account.remainingInstallments, "red"]
+      ];
+
+      fields.forEach(function (f) {
+        var metric = document.createElement("div");
+        metric.className = "metric";
+
+        var label = document.createElement("span");
+        label.textContent = f[0];
+
+        var value = document.createElement("strong");
+        value.className = f[2];
+        value.textContent = (f[1] === "" || f[1] === null || f[1] === undefined) ? "—" : f[1];
+
+        metric.append(label, value);
+        grid.append(metric);
+      });
+
+      card.append(grid);
+      root.append(card);
+    });
+  }
+
+  document.getElementById("newSearch").addEventListener("click", function () {
+    document.getElementById("results").classList.add("hidden");
+    document.getElementById("searchCard").classList.remove("hidden");
+    form.reset();
+    clearError();
+    mobileInput.focus();
+  });
+})();
+</script>
+</body>
+</html>
